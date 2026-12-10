@@ -1,0 +1,22 @@
+# Dependencies and build output
+node_modules/
+dist/
+test-results/
+playwright-report/
+
+# Android build output and machine-specific files
+Android/build/
+Android/app/build/
+Android/.gradle/
+Android/local.properties
+
+# Release signing key and its passwords: never commit these
+*.jks
+*.keystore
+keystore.properties
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

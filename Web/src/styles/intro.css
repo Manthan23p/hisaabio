@@ -1,0 +1,430 @@
+/* ------------------------------------------------- launch intro (Android app) */
+/* Plays once on cold start. Fixed dark palette (not themed) to match the native splash. */
+
+.intro {
+  --intro-bg: #1b1846;
+  --gold: #fcd34d;
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--intro-bg);
+  color: #fff;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.intro::before {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(circle at 50% 46%, rgba(99, 102, 241, 0.7), transparent 260px),
+    radial-gradient(60% 45% at 20% 90%, rgba(124, 58, 237, 0.35), transparent 70%),
+    radial-gradient(50% 40% at 85% 10%, rgba(79, 70, 229, 0.35), transparent 70%);
+  animation:
+    intro-glow 900ms ease-out both,
+    intro-breathe 3.2s 900ms ease-in-out infinite alternate;
+}
+.intro.leaving {
+  animation: intro-out 480ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  pointer-events: none;
+}
+@keyframes intro-glow {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes intro-breathe {
+  to {
+    transform: scale(1.06);
+  }
+}
+@keyframes intro-out {
+  to {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+}
+
+/* Drifting gold sparks */
+.intro-particles span {
+  position: absolute;
+  left: calc(6% + var(--i) * 7.8%);
+  bottom: -10px;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: var(--gold);
+  opacity: 0;
+  box-shadow: 0 0 8px rgba(252, 211, 77, 0.8);
+  animation: intro-spark var(--t) var(--w) ease-out infinite;
+}
+@keyframes intro-spark {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  20% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-62vh);
+  }
+}
+
+.intro-center {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: -6vh;
+}
+.intro-hero {
+  position: relative;
+  width: 150px;
+  height: 150px;
+  display: grid;
+  place-items: center;
+}
+.intro-stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 300px;
+  height: 300px;
+  margin: -150px 0 0 -150px;
+  overflow: visible;
+}
+.intro-stage * {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* 1. A coin drops in with a squash, splits in two, then rejoins and folds away */
+.ic-coin {
+  animation: ic-drop 620ms cubic-bezier(0.3, 0.8, 0.4, 1) both;
+}
+@keyframes ic-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-190px) scale(0.6);
+  }
+  25% {
+    opacity: 1;
+  }
+  58% {
+    transform: translateY(0) scale(1.1, 0.88);
+  }
+  76% {
+    transform: translateY(-12px) scale(0.97, 1.04);
+  }
+  100% {
+    transform: none;
+  }
+}
+.ic-half.l {
+  animation: ic-split-l 1000ms 560ms ease-in-out both;
+}
+.ic-half.r {
+  animation: ic-split-r 1000ms 560ms ease-in-out both;
+}
+@keyframes ic-split-l {
+  0%,
+  100% {
+    transform: none;
+  }
+  25%,
+  75% {
+    transform: translate(-11px, 5px) rotate(-8deg);
+  }
+}
+@keyframes ic-split-r {
+  0%,
+  100% {
+    transform: none;
+  }
+  25%,
+  75% {
+    transform: translate(11px, -5px) rotate(8deg);
+  }
+}
+.ic-coin-out {
+  animation: ic-fold 380ms 1560ms cubic-bezier(0.5, 0, 0.75, 0) forwards;
+}
+
+.ic-burst {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 3;
+  opacity: 0;
+  animation: ic-burst 700ms 600ms ease-out both;
+}
+@keyframes ic-burst {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.9);
+    stroke-width: 5;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.6);
+    stroke-width: 0.5;
+  }
+}
+
+/* 2. Friends pop onto a ring, linked to the coin; a share flies to each */
+.ic-line {
+  stroke: rgba(255, 255, 255, 0.4);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: ic-draw 360ms calc(700ms + var(--d) * 70ms) ease-out forwards;
+}
+@keyframes ic-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.ic-person {
+  animation: ic-pop 440ms calc(620ms + var(--d) * 70ms) cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes ic-pop {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.ic-recv {
+  animation: ic-recv 360ms calc(1300ms + var(--d) * 80ms) ease-out;
+}
+@keyframes ic-recv {
+  40% {
+    transform: scale(1.25);
+    filter: drop-shadow(0 0 6px rgba(252, 211, 77, 0.9));
+  }
+}
+.ic-mini {
+  fill: var(--gold);
+  stroke: #b45309;
+  stroke-width: 1.5;
+  opacity: 0;
+  animation: ic-fly 480ms calc(880ms + var(--d) * 80ms) cubic-bezier(0.45, 0, 0.3, 1) both;
+}
+@keyframes ic-fly {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.4);
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+    transform: translate(var(--x), var(--y)) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x), var(--y)) scale(0.3);
+  }
+}
+
+/* 3. The ring spins and folds into the centre... */
+.ic-ring {
+  animation: ic-fold 400ms 1560ms cubic-bezier(0.5, 0, 0.75, 0) forwards;
+}
+@keyframes ic-fold {
+  to {
+    opacity: 0;
+    transform: scale(0.15) rotate(120deg);
+  }
+}
+
+/* ...and the logo springs out of it */
+.intro-logo {
+  position: relative;
+  width: 108px;
+  height: 108px;
+  border-radius: 25px;
+  overflow: hidden;
+  box-shadow:
+    0 18px 40px -10px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.08);
+  animation: intro-logo 640ms 1740ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.intro-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.intro-logo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.55) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: intro-shine 800ms 2250ms ease-in-out forwards;
+}
+@keyframes intro-logo {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) rotate(-14deg);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes intro-shine {
+  to {
+    transform: translateX(120%);
+  }
+}
+.intro-halo {
+  position: absolute;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent, rgba(252, 211, 77, 0.35), transparent 30%, rgba(129, 140, 248, 0.45), transparent 65%);
+  filter: blur(14px);
+  opacity: 0;
+  animation:
+    intro-halo-in 700ms 1800ms ease-out forwards,
+    intro-spin 6s 1800ms linear infinite;
+}
+@keyframes intro-halo-in {
+  to {
+    opacity: 0.7;
+  }
+}
+@keyframes intro-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* 4. Name, tagline, author */
+.intro-word {
+  margin-top: 26px;
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.intro-word span {
+  display: inline-block;
+  animation: intro-letter 520ms calc(1950ms + var(--i) * 38ms) cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.intro-word .gold {
+  color: var(--gold);
+}
+@keyframes intro-letter {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.intro-tag {
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+  animation: intro-tag 700ms 2350ms ease-out both;
+}
+@keyframes intro-tag {
+  from {
+    opacity: 0;
+    letter-spacing: 0.5em;
+  }
+  to {
+    opacity: 1;
+    letter-spacing: 0.16em;
+  }
+}
+.intro-by {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 40px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  animation: intro-fade 600ms 2400ms ease-out both;
+}
+.intro-by i {
+  width: 44px;
+  height: 2px;
+  margin-bottom: 8px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  animation: intro-line 700ms 2450ms ease-out both;
+}
+.intro-by span {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+}
+.intro-by b {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+@keyframes intro-fade {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes intro-line {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-stage,
+  .intro-particles,
+  .intro-halo {
+    display: none;
+  }
+  .intro *,
+  .intro::before {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+  }
+}
